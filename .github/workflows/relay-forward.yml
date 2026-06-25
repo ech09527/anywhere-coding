@@ -3,6 +3,7 @@
 name: Relay to AI Workflow
 
 on:
+  workflow_dispatch:
   issues:
     types: [opened, closed]
   issue_comment:
