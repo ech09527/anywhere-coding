@@ -14,6 +14,8 @@ permissions: {}
 jobs:
   forward:
     runs-on: ubuntu-latest
+    env:
+      DISPATCH_TOKEN: ${{ secrets.AI_WORKFLOW_DISPATCH_TOKEN }}
     steps:
       - name: Filter supported actions
         id: filter
@@ -28,10 +30,10 @@ jobs:
           esac
 
       - name: Dispatch to ai-workflow
-        if: steps.filter.outputs.forward == 'true' && secrets.AI_WORKFLOW_DISPATCH_TOKEN != ''
+        if: steps.filter.outputs.forward == 'true' && env.DISPATCH_TOKEN != ''
         uses: peter-evans/repository-dispatch@v3
         with:
-          token: ${{ secrets.AI_WORKFLOW_DISPATCH_TOKEN }}
+          token: ${{ env.DISPATCH_TOKEN }}
           repository: ech09527/ai-workflow
           event-type: issue_event
           client-payload: |
@@ -68,6 +70,6 @@ jobs:
             }
 
       - name: Skip dispatch (missing AI_WORKFLOW_DISPATCH_TOKEN)
-        if: steps.filter.outputs.forward == 'true' && secrets.AI_WORKFLOW_DISPATCH_TOKEN == ''
+        if: steps.filter.outputs.forward == 'true' && env.DISPATCH_TOKEN == ''
         run: |
           echo "AI_WORKFLOW_DISPATCH_TOKEN is not set. Skipping repository_dispatch to ech09527/ai-workflow."
