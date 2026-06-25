@@ -27,7 +27,7 @@ jobs:
           esac
 
       - name: Dispatch to ai-workflow
-        if: steps.filter.outputs.forward == 'true'
+        if: steps.filter.outputs.forward == 'true' && secrets.AI_WORKFLOW_DISPATCH_TOKEN != ''
         uses: peter-evans/repository-dispatch@v3
         with:
           token: ${{ secrets.AI_WORKFLOW_DISPATCH_TOKEN }}
@@ -65,3 +65,8 @@ jobs:
               "comment": ${{ github.event_name == 'issue_comment' && toJson(github.event.comment) || 'null' }},
               "sender": { "login": "${{ github.event.sender.login }}" }
             }
+
+      - name: Skip dispatch (missing AI_WORKFLOW_DISPATCH_TOKEN)
+        if: steps.filter.outputs.forward == 'true' && secrets.AI_WORKFLOW_DISPATCH_TOKEN == ''
+        run: |
+          echo "AI_WORKFLOW_DISPATCH_TOKEN is not set. Skipping repository_dispatch to ech09527/ai-workflow."
